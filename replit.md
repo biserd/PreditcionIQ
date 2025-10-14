@@ -4,6 +4,15 @@
 A real-time prediction market dashboard that converts Polymarket probabilities into actionable equity signals with affiliate broker deep-links and subscription-based alerts.
 
 ## Recent Changes (2024-10-14)
+### Authentication System (Completed)
+- ✅ Fully migrated from Replit Auth to independent email/password authentication
+- ✅ Implemented bcrypt password hashing with express-session for secure authentication
+- ✅ Created Login.tsx and Register.tsx pages with shadcn/ui forms
+- ✅ Updated all protected routes to use req.session.userId
+- ✅ Fixed critical apiRequest signature bug (method, url, data) across all components
+- ✅ Verified complete auth flows: registration, login, logout, and protected route access
+- ✅ Passwords never returned in API responses (filtered in routes)
+
 ### Frontend (Completed)
 - Defined complete database schema for prediction signals, tickers, alerts, and affiliate tracking
 - Configured design system with Inter & JetBrains Mono fonts, dark mode as default
@@ -12,11 +21,10 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - Implemented Subscribe page with Stripe payment elements
 - Added ThemeProvider with localStorage persistence and theme toggle
 - Created SignalCard component with trend charts, ticker chips, and affiliate CTAs
-- Created Login and Register pages with independent email/password authentication
+- Enhanced landing page with 4 unique signals featuring stock recommendations (STRONG BUY/BUY/HOLD/SELL)
 
 ### Backend (Completed)
 - Set up PostgreSQL database with complete schema (11 tables)
-- Implemented independent email/password authentication with bcrypt password hashing
 - Created database storage layer with all CRUD operations
 - Built API routes for signals, user preferences, affiliate tracking, auth (register/login/logout)
 - Integrated Stripe subscription endpoints (create/update subscriptions)
@@ -31,7 +39,7 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - Added public preview endpoint (/api/signals/preview) for landing page
 - Updated landing page to display real signals (4 unique preview cards) before authentication
 - Implemented server-side tier enforcement (free users limited to 3 signals via API)
-- Added stock recommendations (STRONG BUY/BUY/HOLD/SELL/STRONG SELL) based on probability
+- Added stock recommendations based on probability (≥75% STRONG BUY, ≥60% BUY, 45-60% HOLD, 30-45% SELL, <30% STRONG SELL)
 - Enhanced SignalCard with recommendation badges and dynamic CTA buttons
 - Implemented unique event filtering to prevent duplicate signals
 
@@ -57,11 +65,12 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 ### Key Features (MVP)
 1. **Landing Page**: Hero section with dashboard preview, features, pricing tiers, compliance disclaimers
 2. **Dashboard**: Live signal cards with probability indicators, trend charts, ticker chips, "Act on this" CTAs
-3. **Authentication**: Social OAuth + email via Replit Auth
+3. **Authentication**: Independent email/password authentication with bcrypt hashing and secure sessions
 4. **Subscriptions**: Free (3 signals) vs Pro ($29/month, 10+ signals) tiers via Stripe
 5. **Affiliate Integration**: Robinhood deep-links with UTM tracking
 6. **Category Filtering**: Macro, Crypto, Politics, Tech, Energy
 7. **Dark Mode**: Default dark theme with light mode toggle
+8. **Stock Recommendations**: AI-powered buy/sell signals based on prediction probabilities
 
 ### User Preferences
 - **Design System**: Modern fintech aesthetic (Robinhood, Linear, Stripe inspiration)
