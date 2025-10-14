@@ -22,11 +22,14 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - Added seed data with 5 sample events and 9 tickers
 - Created Polymarket and Polygon.io service modules
 
-### Integration (In Progress)
+### Integration (Completed)
 - Fixed auth/user endpoint to return null for unauthenticated (no 401 blocking)
 - Fixed ThemeProvider to initialize from localStorage on load
 - Fixed SignalCard locked state to maintain data-testid attributes
 - Fixed seed data duplicate event handling
+- Added public preview endpoint (/api/signals/preview) for landing page
+- Updated landing page to display real signals (4 preview cards) before authentication
+- Implemented server-side tier enforcement (free users limited to 3 signals via API)
 
 ## Project Architecture
 

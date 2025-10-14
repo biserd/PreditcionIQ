@@ -16,6 +16,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // Public preview endpoint (no auth required) - MUST be before other routes
+  app.get('/api/signals/preview', async (req, res) => {
+    try {
+      const events = await storage.getEvents();
+      const previewEvents = events.slice(0, 4); // Show 4 preview signals
+      
+      // Enrich with tickers and history
+      const enrichedEvents = await Promise.all(
+        previewEvents.map(async (event) => {
+          const mappings = await storage.getEventMappings(event.id);
+          const history = await storage.getEventHistory(event.id);
+          
+          return {
+            ...event,
+            tickers: mappings.map(m => m.ticker).filter(Boolean), // Filter out null tickers
+            history: history.map(h => ({
+              timestamp: h.timestamp,
+              probability: h.probability,
+              value: h.probability,
+            })),
+          };
+        })
+      );
+
+      res.json(enrichedEvents);
+    } catch (error) {
+      console.error("Error fetching preview signals:", error);
+      res.status(500).json({ message: "Failed to fetch preview signals" });
+    }
+  });
+
   // Auth routes - Return null for unauthenticated (don't block)
   app.get('/api/auth/user', async (req: any, res) => {
     try {

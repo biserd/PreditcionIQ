@@ -13,8 +13,14 @@ import {
 } from "lucide-react";
 import { ComplianceDisclaimer } from "@/components/ComplianceDisclaimer";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SignalCard } from "@/components/SignalCard";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Landing() {
+  // Fetch preview signals (no auth required)
+  const { data: previewSignals, isLoading } = useQuery({
+    queryKey: ['/api/signals/preview'],
+  });
   const features = [
     {
       icon: Activity,
@@ -109,27 +115,50 @@ export default function Landing() {
               </Button>
             </div>
 
-            {/* Dashboard Preview Mockup */}
+            {/* Live Signal Preview */}
             <div className="mt-16 relative">
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 pointer-events-none" />
               <div 
                 className="mx-auto max-w-5xl rounded-lg border border-border/50 overflow-hidden shadow-2xl"
                 style={{ transform: 'perspective(1000px) rotateX(3deg)' }}
               >
                 <div className="bg-card p-8 space-y-6">
                   <div className="flex items-center justify-between">
-                    <div className="h-8 w-48 bg-muted rounded animate-pulse" />
-                    <div className="h-8 w-32 bg-muted rounded animate-pulse" />
+                    <h3 className="text-xl font-semibold" data-testid="text-preview-title">Live Signals</h3>
+                    <Badge variant="secondary">Real-time</Badge>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} className="bg-muted/50 rounded-lg p-6 space-y-4">
-                        <div className="h-6 w-3/4 bg-muted rounded animate-pulse" />
-                        <div className="h-12 w-20 bg-primary/20 rounded animate-pulse" />
-                        <div className="h-16 bg-muted rounded animate-pulse" />
-                        <div className="h-10 bg-primary/30 rounded animate-pulse" />
-                      </div>
-                    ))}
+                  
+                  {isLoading ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="bg-muted/50 rounded-lg p-6 space-y-4">
+                          <div className="h-6 w-3/4 bg-muted rounded animate-pulse" />
+                          <div className="h-12 w-20 bg-primary/20 rounded animate-pulse" />
+                          <div className="h-16 bg-muted rounded animate-pulse" />
+                          <div className="h-10 bg-primary/30 rounded animate-pulse" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {(previewSignals as any[])?.slice(0, 4).map((event: any) => (
+                        <SignalCard
+                          key={event.id}
+                          event={event}
+                          isLocked={false}
+                          onAffiliateClick={() => {}}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  
+                  <div className="text-center pt-4">
+                    <Button asChild size="lg" data-testid="button-preview-cta">
+                      <a href="/api/login">
+                        Sign In to Access All Signals
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </a>
+                    </Button>
                   </div>
                 </div>
               </div>
