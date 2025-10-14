@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, hashPassword, comparePassword } from "./auth";
+import { registerUserSchema, loginUserSchema, type RegisterUser, type LoginUser } from "@shared/schema";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -79,15 +80,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Auth routes - Return null for unauthenticated (don't block)
+  // Auth routes
+  app.post('/api/auth/register', async (req: any, res) => {
+    try {
+      const validatedData = registerUserSchema.parse(req.body) as RegisterUser;
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(validatedData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "Email already registered" });
+      }
+
+      // Hash password and create user
+      const passwordHash = await hashPassword(validatedData.password);
+      const user = await storage.createUser({
+        email: validatedData.email,
+        passwordHash,
+        firstName: validatedData.firstName,
+        lastName: validatedData.lastName,
+        subscriptionTier: 'free',
+      });
+
+      // Create session
+      req.session.userId = user.id;
+      
+      // Return user without password hash
+      const { passwordHash: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      console.error("Registration error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
+  app.post('/api/auth/login', async (req: any, res) => {
+    try {
+      const validatedData = loginUserSchema.parse(req.body) as LoginUser;
+      
+      // Find user by email
+      const user = await storage.getUserByEmail(validatedData.email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Verify password
+      const isValid = await comparePassword(validatedData.password, user.passwordHash);
+      if (!isValid) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Create session
+      req.session.userId = user.id;
+      
+      // Return user without password hash
+      const { passwordHash: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      console.error("Login error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.post('/api/auth/logout', async (req: any, res) => {
+    req.session.destroy((err: any) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
   app.get('/api/auth/user', async (req: any, res) => {
     try {
-      if (!req.isAuthenticated()) {
+      if (!req.session.userId) {
         return res.json(null);
       }
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        return res.json(null);
+      }
+      // Return user without password hash
+      const { passwordHash: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -97,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Stripe subscription routes
   app.post('/api/get-or-create-subscription', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const user = await storage.getUser(userId);
 
       if (!user) {
@@ -128,8 +209,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         customerId = customer.id;
         
-        await storage.upsertUser({
-          id: user.id,
+        await storage.updateUser(user.id, {
           stripeCustomerId: customerId,
         });
       }
@@ -144,8 +224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Update user with subscription ID
-      await storage.upsertUser({
-        id: user.id,
+      await storage.updateUser(user.id, {
         stripeSubscriptionId: subscription.id,
         subscriptionTier: 'pro',
         subscriptionStatus: 'active',
@@ -193,7 +272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Signal/Event routes with tier enforcement
   app.get('/api/signals', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const user = await storage.getUser(userId);
       const category = req.query.category as string | undefined;
       const events = await storage.getEvents(category);
@@ -282,7 +361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User signals (watchlist)
   app.get('/api/user-signals', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const signals = await storage.getUserSignals(userId);
       res.json(signals);
     } catch (error) {
@@ -293,7 +372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/user-signals', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { eventId } = req.body;
       
       const signal = await storage.createUserSignal({ userId, eventId });
@@ -306,7 +385,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/user-signals/:eventId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       await storage.deleteUserSignal(userId, req.params.eventId);
       res.json({ success: true });
     } catch (error) {
@@ -318,7 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Affiliate click tracking
   app.post('/api/affiliate-click', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { eventId, broker } = req.body;
       
       const click = await storage.createAffiliateClick({
@@ -340,7 +419,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Alert preferences
   app.get('/api/alert-preferences', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const prefs = await storage.getAlertPreference(userId);
       res.json(prefs || {
         emailEnabled: true,
@@ -358,7 +437,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/alert-preferences', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const prefs = await storage.upsertAlertPreference(userId, req.body);
       res.json(prefs);
     } catch (error) {
