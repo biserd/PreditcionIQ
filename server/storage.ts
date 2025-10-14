@@ -47,7 +47,7 @@ export interface IStorage {
   updateTickerPrice(symbol: string, price: number): Promise<void>;
   
   // Event-Ticker mappings
-  getEventMappings(eventId: string): Promise<(EventTickerMapping & { ticker: Ticker })[]>;
+  getEventMappings(eventId: string): Promise<(EventTickerMapping & { ticker: Ticker | null })[]>;
   createEventMapping(mapping: InsertEventTickerMapping): Promise<EventTickerMapping>;
   
   // User signals
@@ -165,12 +165,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Event-Ticker mappings
-  async getEventMappings(eventId: string): Promise<(EventTickerMapping & { ticker: Ticker })[]> {
-    return await db
+  async getEventMappings(eventId: string): Promise<(EventTickerMapping & { ticker: Ticker | null })[]> {
+    const results = await db
       .select()
       .from(eventTickerMappings)
       .leftJoin(tickers, eq(eventTickerMappings.tickerId, tickers.id))
-      .where(eq(eventTickerMappings.eventId, eventId)) as any;
+      .where(eq(eventTickerMappings.eventId, eventId));
+    
+    // Transform joined result to expected format
+    return results.map(row => ({
+      ...row.event_ticker_mappings,
+      ticker: row.tickers,
+    }));
   }
 
   async createEventMapping(mappingData: InsertEventTickerMapping): Promise<EventTickerMapping> {

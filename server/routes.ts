@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, hashPassword, comparePassword } from "./auth";
 import { registerUserSchema, loginUserSchema, type RegisterUser, type LoginUser } from "@shared/schema";
+import { fetchStockPrice } from "./services/polygon";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -38,6 +39,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const mappings = await storage.getEventMappings(event.id);
           const history = await storage.getEventHistory(event.id);
           
+          // Fetch current prices for tickers
+          const tickersWithPrices = await Promise.all(
+            mappings.map(async (m) => {
+              if (!m.ticker) return null;
+              const currentPrice = await fetchStockPrice(m.ticker.symbol);
+              return {
+                ...m.ticker,
+                currentPrice,
+              };
+            })
+          );
+          
           // Generate stock recommendation based on probability
           let recommendation = 'HOLD';
           let recommendationReason = '';
@@ -61,7 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           return {
             ...event,
-            tickers: mappings.map(m => m.ticker).filter(Boolean),
+            tickers: tickersWithPrices.filter(Boolean),
             history: history.map(h => ({
               timestamp: h.timestamp,
               probability: h.probability,
@@ -295,6 +308,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const mappings = await storage.getEventMappings(event.id);
           const history = await storage.getEventHistory(event.id);
           
+          // Fetch current prices for tickers
+          const tickersWithPrices = await Promise.all(
+            mappings.map(async (m) => {
+              if (!m.ticker) return null;
+              const currentPrice = await fetchStockPrice(m.ticker.symbol);
+              return {
+                ...m.ticker,
+                currentPrice,
+              };
+            })
+          );
+          
           // Generate stock recommendation based on probability
           let recommendation = 'HOLD';
           let recommendationReason = '';
@@ -318,7 +343,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           return {
             ...event,
-            tickers: mappings.map(m => m.ticker).filter(Boolean),
+            tickers: tickersWithPrices.filter(Boolean),
             history: history.map(h => ({
               timestamp: h.timestamp,
               probability: h.probability,

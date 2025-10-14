@@ -48,6 +48,14 @@ export default function Dashboard() {
   // Fetch signals
   const { data: signals = [], isLoading: signalsLoading } = useQuery<SignalWithDetails[]>({
     queryKey: ["/api/signals", selectedCategory],
+    queryFn: async () => {
+      const url = selectedCategory 
+        ? `/api/signals?category=${selectedCategory}` 
+        : '/api/signals';
+      const res = await fetch(url, { credentials: 'include' });
+      if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+      return res.json();
+    },
     enabled: !!user,
     retry: (failureCount, error) => {
       if (isUnauthorizedError(error as Error)) {
