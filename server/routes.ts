@@ -282,6 +282,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Market detail route (public, no auth required for SEO)
+  app.get('/api/markets/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const event = await storage.getEvent(id);
+      
+      if (!event) {
+        return res.status(404).json({ message: 'Market not found' });
+      }
+      
+      // Get tickers and history
+      const mappings = await storage.getEventMappings(event.id);
+      const history = await storage.getEventHistory(event.id);
+      
+      // Fetch current prices for tickers
+      const tickersWithPrices = await Promise.all(
+        mappings.map(async (m) => {
+          if (!m.ticker) return null;
+          const currentPrice = await fetchStockPrice(m.ticker.symbol);
+          return {
+            ...m.ticker,
+            currentPrice,
+          };
+        })
+      );
+      
+      const tickers = tickersWithPrices.filter(Boolean);
+      
+      // Generate stock recommendation based on probability
+      let recommendation = 'HOLD';
+      let recommendationReason = '';
+      
+      if (event.probability >= 75) {
+        recommendation = 'STRONG BUY';
+        recommendationReason = 'High confidence signal';
+      } else if (event.probability >= 60) {
+        recommendation = 'BUY';
+        recommendationReason = 'Favorable probability';
+      } else if (event.probability >= 45) {
+        recommendation = 'HOLD';
+        recommendationReason = 'Neutral signal';
+      } else if (event.probability >= 30) {
+        recommendation = 'SELL';
+        recommendationReason = 'Declining confidence';
+      } else {
+        recommendation = 'STRONG SELL';
+        recommendationReason = 'Low probability';
+      }
+      
+      // Generate AI crypto insights
+      const { generateCryptoInsights } = await import('./services/ai');
+      const cryptoInsights = await generateCryptoInsights(event, tickers);
+      
+      res.json({
+        ...event,
+        tickers,
+        history: history.map(h => ({
+          timestamp: h.timestamp,
+          probability: h.probability,
+          value: h.probability,
+        })),
+        recommendation,
+        recommendationReason,
+        cryptoInsights,
+      });
+    } catch (error) {
+      console.error("Error fetching market details:", error);
+      res.status(500).json({ message: "Failed to fetch market details" });
+    }
+  });
+
   // Signal/Event routes with tier enforcement
   app.get('/api/signals', isAuthenticated, async (req: any, res) => {
     try {

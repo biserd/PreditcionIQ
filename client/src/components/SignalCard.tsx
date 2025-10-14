@@ -1,8 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { ExternalLink, TrendingUp, TrendingDown, Minus, Eye } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer } from "recharts";
+import { Link } from "wouter";
 import type { Event, Ticker } from "@shared/schema";
 
 interface SignalCardProps {
@@ -155,18 +156,31 @@ export function SignalCard({ event, onAffiliateClick, isLocked = false }: Signal
           </div>
         )}
 
-        {/* CTA Button */}
-        <Button 
-          className="w-full gap-2" 
-          onClick={handleAffiliateClick}
-          disabled={isLocked}
-          data-testid={`button-act-${event.id}`}
-        >
-          <ExternalLink className="w-4 h-4" />
-          {event.recommendation?.includes('BUY') ? 'Buy Now on Robinhood' : 
-           event.recommendation?.includes('SELL') ? 'Sell on Robinhood' : 
-           'Trade on Robinhood'}
-        </Button>
+        {/* CTA Buttons */}
+        <div className="flex gap-2">
+          <Link href={`/market/${event.id}`} className="flex-1">
+            <Button 
+              variant="outline"
+              className="w-full gap-2" 
+              disabled={isLocked}
+              data-testid={`button-view-details-${event.id}`}
+            >
+              <Eye className="w-4 h-4" />
+              View Details
+            </Button>
+          </Link>
+          <Button 
+            className="flex-1 gap-2" 
+            onClick={handleAffiliateClick}
+            disabled={isLocked}
+            data-testid={`button-act-${event.id}`}
+          >
+            <ExternalLink className="w-4 h-4" />
+            {event.recommendation?.includes('BUY') ? 'Buy Now' : 
+             event.recommendation?.includes('SELL') ? 'Sell Now' : 
+             'Trade Now'}
+          </Button>
+        </div>
 
         {/* Compliance Note */}
         <p className="text-xs text-muted-foreground text-center">
