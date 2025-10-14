@@ -20,22 +20,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/signals/preview', async (req, res) => {
     try {
       const events = await storage.getEvents();
-      const previewEvents = events.slice(0, 4); // Show 4 preview signals
       
-      // Enrich with tickers and history
+      // Get unique events by externalId to avoid duplicates
+      const uniqueEvents = events.reduce((acc, event) => {
+        if (!acc.some(e => e.externalId === event.externalId)) {
+          acc.push(event);
+        }
+        return acc;
+      }, [] as typeof events);
+      
+      const previewEvents = uniqueEvents.slice(0, 4); // Show 4 unique preview signals
+      
+      // Enrich with tickers, history, and recommendations
       const enrichedEvents = await Promise.all(
         previewEvents.map(async (event) => {
           const mappings = await storage.getEventMappings(event.id);
           const history = await storage.getEventHistory(event.id);
           
+          // Generate stock recommendation based on probability
+          let recommendation = 'HOLD';
+          let recommendationReason = '';
+          
+          if (event.probability >= 75) {
+            recommendation = 'STRONG BUY';
+            recommendationReason = 'High confidence signal';
+          } else if (event.probability >= 60) {
+            recommendation = 'BUY';
+            recommendationReason = 'Favorable probability';
+          } else if (event.probability >= 45) {
+            recommendation = 'HOLD';
+            recommendationReason = 'Neutral signal';
+          } else if (event.probability >= 30) {
+            recommendation = 'SELL';
+            recommendationReason = 'Declining confidence';
+          } else {
+            recommendation = 'STRONG SELL';
+            recommendationReason = 'Low probability';
+          }
+          
           return {
             ...event,
-            tickers: mappings.map(m => m.ticker).filter(Boolean), // Filter out null tickers
+            tickers: mappings.map(m => m.ticker).filter(Boolean),
             history: history.map(h => ({
               timestamp: h.timestamp,
               probability: h.probability,
               value: h.probability,
             })),
+            recommendation,
+            recommendationReason,
           };
         })
       );
@@ -166,24 +198,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const category = req.query.category as string | undefined;
       const events = await storage.getEvents(category);
       
+      // Get unique events by externalId
+      const uniqueEvents = events.reduce((acc, event) => {
+        if (!acc.some(e => e.externalId === event.externalId)) {
+          acc.push(event);
+        }
+        return acc;
+      }, [] as typeof events);
+      
       // Enforce free tier limit (3 signals)
       const isFreeUser = !user || user.subscriptionTier === 'free' || !user.subscriptionTier;
-      const limitedEvents = isFreeUser ? events.slice(0, 3) : events;
+      const limitedEvents = isFreeUser ? uniqueEvents.slice(0, 3) : uniqueEvents;
       
-      // Enrich with tickers and history
+      // Enrich with tickers, history, and recommendations
       const enrichedEvents = await Promise.all(
         limitedEvents.map(async (event) => {
           const mappings = await storage.getEventMappings(event.id);
           const history = await storage.getEventHistory(event.id);
           
+          // Generate stock recommendation based on probability
+          let recommendation = 'HOLD';
+          let recommendationReason = '';
+          
+          if (event.probability >= 75) {
+            recommendation = 'STRONG BUY';
+            recommendationReason = 'High confidence signal';
+          } else if (event.probability >= 60) {
+            recommendation = 'BUY';
+            recommendationReason = 'Favorable probability';
+          } else if (event.probability >= 45) {
+            recommendation = 'HOLD';
+            recommendationReason = 'Neutral signal';
+          } else if (event.probability >= 30) {
+            recommendation = 'SELL';
+            recommendationReason = 'Declining confidence';
+          } else {
+            recommendation = 'STRONG SELL';
+            recommendationReason = 'Low probability';
+          }
+          
           return {
             ...event,
-            tickers: mappings.map(m => m.ticker),
+            tickers: mappings.map(m => m.ticker).filter(Boolean),
             history: history.map(h => ({
               timestamp: h.timestamp,
               probability: h.probability,
-              value: h.probability, // For chart compatibility
+              value: h.probability,
             })),
+            recommendation,
+            recommendationReason,
           };
         })
       );

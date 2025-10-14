@@ -28,8 +28,11 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - Fixed SignalCard locked state to maintain data-testid attributes
 - Fixed seed data duplicate event handling
 - Added public preview endpoint (/api/signals/preview) for landing page
-- Updated landing page to display real signals (4 preview cards) before authentication
+- Updated landing page to display real signals (4 unique preview cards) before authentication
 - Implemented server-side tier enforcement (free users limited to 3 signals via API)
+- Added stock recommendations (STRONG BUY/BUY/HOLD/SELL/STRONG SELL) based on probability
+- Enhanced SignalCard with recommendation badges and dynamic CTA buttons
+- Implemented unique event filtering to prevent duplicate signals
 
 ## Project Architecture
 

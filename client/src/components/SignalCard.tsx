@@ -9,6 +9,8 @@ interface SignalCardProps {
   event: Event & { 
     tickers?: Ticker[];
     history?: { timestamp: Date; probability: number }[];
+    recommendation?: string;
+    recommendationReason?: string;
   };
   onAffiliateClick?: (eventId: string) => void;
   isLocked?: boolean;
@@ -122,6 +124,37 @@ export function SignalCard({ event, onAffiliateClick, isLocked = false }: Signal
           </div>
         )}
 
+        {/* Stock Recommendation */}
+        {event.recommendation && (
+          <div className="border border-border rounded-md p-3 space-y-1" data-testid={`recommendation-${event.id}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-muted-foreground">Recommended Action</span>
+              <Badge 
+                variant={
+                  event.recommendation.includes('BUY') ? 'default' : 
+                  event.recommendation === 'HOLD' ? 'secondary' : 
+                  'outline'
+                }
+                className={`font-bold ${
+                  event.recommendation === 'STRONG BUY' ? 'bg-chart-2 text-white hover:bg-chart-2' :
+                  event.recommendation === 'BUY' ? 'bg-primary text-primary-foreground' :
+                  event.recommendation === 'STRONG SELL' ? 'bg-destructive text-destructive-foreground' :
+                  event.recommendation === 'SELL' ? 'bg-orange-500 text-white hover:bg-orange-500' :
+                  ''
+                }`}
+                data-testid={`badge-recommendation-${event.id}`}
+              >
+                {event.recommendation}
+              </Badge>
+            </div>
+            {event.recommendationReason && (
+              <p className="text-xs text-muted-foreground" data-testid={`text-recommendation-reason-${event.id}`}>
+                {event.recommendationReason}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* CTA Button */}
         <Button 
           className="w-full gap-2" 
@@ -130,7 +163,9 @@ export function SignalCard({ event, onAffiliateClick, isLocked = false }: Signal
           data-testid={`button-act-${event.id}`}
         >
           <ExternalLink className="w-4 h-4" />
-          Act on this
+          {event.recommendation?.includes('BUY') ? 'Buy Now on Robinhood' : 
+           event.recommendation?.includes('SELL') ? 'Sell on Robinhood' : 
+           'Trade on Robinhood'}
         </Button>
 
         {/* Compliance Note */}
