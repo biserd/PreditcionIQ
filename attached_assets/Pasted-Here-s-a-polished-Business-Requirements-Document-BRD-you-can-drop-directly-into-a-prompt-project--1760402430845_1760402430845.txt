@@ -1,0 +1,183 @@
+Here’s a polished Business Requirements Document (BRD) you can drop directly into a prompt, project plan, or dev handoff.
+It consolidates everything we’ve discussed — concept, flows, APIs, alerts, revenue, and compliance.
+
+⸻
+
+Business Requirements Document (BRD): Prediction Signal Dashboard
+
+1. Project Overview
+
+Product name (working): PredictIQ Dashboard
+Purpose:
+Provide real-time prediction-market signals (from Polymarket, Kalshi) that map to equities or ETFs. Users view signals, interpret the probabilities, and “execute” through their preferred brokerage (e.g., Robinhood) via deep links.
+Business model: Freemium SaaS + affiliate revenue + data API licensing.
+No custody, no execution — strictly informational.
+
+⸻
+
+2. Objectives
+	•	Deliver a minimal viable dashboard that converts Polymarket/Kalshi probabilities into actionable “forecast signals.”
+	•	Enable users to act manually through affiliate broker links.
+	•	Monetize through affiliate partnerships and premium subscriptions.
+	•	Maintain compliance by avoiding direct trade execution or personalized advice.
+
+⸻
+
+3. Core User Stories
+
+Role	Goal	Outcome
+Retail user	See live events that could affect stocks I follow	Better decision-making via one clean dashboard
+Pro user	Receive alerts on specific events/sectors	Quicker reactions to news & forecasts
+Affiliate partner	Get conversions from users clicking to open brokerage accounts	CPA payout and co-marketing
+Admin	Manage events, mappings, users, alerts, analytics	Operate the platform securely
+
+
+⸻
+
+4. Functional Requirements
+
+4.1 Dashboard & User Interface
+	•	Display live prediction-market events: title, probability, trend graph.
+	•	Map each event to relevant tickers/ETFs (manual mapping DB initially).
+	•	Show current price of linked tickers (via Polygon/IEX API).
+	•	Include “Act on this” button → deep link to Robinhood or other brokers (with affiliate tags).
+	•	Filter by category: Macro, Crypto, Politics, Tech, Energy.
+	•	Free plan: up to 3 active signals.
+	•	Pro plan: 10+ signals, alerts, historical data, CSV/API export.
+
+4.2 Alerts & Notifications
+	•	Delivery channels:
+	•	Email (Postmark/SendGrid)
+	•	SMS (Twilio; urgent only)
+	•	Web push (OneSignal)
+	•	Triggers:
+	•	Probability Δ ≥ X% within Y minutes.
+	•	Event resolution or outcome finalized.
+	•	Scheduled digest (daily/weekly).
+	•	User controls:
+	•	Choose channels per signal.
+	•	Quiet hours (10 PM–7 AM).
+	•	Urgency tiers (FYI / Important / Urgent).
+	•	STOP/HELP keywords for SMS opt-out.
+
+4.3 Authentication & Accounts
+	•	OAuth via Google/X or email (Clerk/Auth0).
+	•	Store preferences, payment tier, notification settings in Postgres.
+
+4.4 Subscription & Payments
+	•	Stripe integration for subscriptions.
+	•	Free vs Pro tier logic enforced via backend middleware.
+
+4.5 Data Processing
+	•	Fetch from Polymarket API and optionally Kalshi API every 1–5 min.
+	•	Fetch market data from Polygon.io or IEX Cloud.
+	•	Normalize probabilities, store in Postgres (events, tickers, signals, history).
+	•	Compute event→equity mappings (seed CSV, later embedding suggestions).
+
+4.6 Affiliate Integration
+	•	Apply for Robinhood Affiliate Program (affiliates.robinhood.com).
+	•	Track conversions via UTM/Impact/PartnerStack IDs.
+	•	Log clicks and attribution events in backend.
+	•	Display fallback referral banners when program unavailable in user’s region.
+
+⸻
+
+5. Non-Functional Requirements
+
+Category	Requirement
+Security	Encrypted credentials, HTTPS only, JWT auth, SOC2-ready stack
+Scalability	Handle 10 k concurrent users; API refresh under 2 s
+Compliance	“Informational only” disclaimers; no trade execution; TCPA-compliant SMS consent
+Performance	Latency < 2 s for dashboard updates
+Availability	99.5 % uptime target
+Privacy	GDPR/CCPA opt-outs; user data deletion
+
+
+⸻
+
+6. APIs & Integrations
+
+Purpose	API / Provider	Notes
+Prediction data	Polymarket REST + WS	Core odds and events
+Secondary event feed	Kalshi REST	Regulated event source
+Equity/ETF quotes	Polygon.io / IEX Cloud	For price charts & context
+Auth	Clerk / Auth0	Social + passwordless login
+Payments	Stripe	Subscription tiers
+Email	SendGrid / Postmark	Alert + digest delivery
+SMS	Twilio	Urgent alerts
+Push	OneSignal	Free web/mobile notifications
+Affiliate tracking	Impact / PartnerStack / Robinhood Affiliate	CPA payouts
+Analytics	PostHog / Mixpanel	Usage & conversion funnels
+DB	Supabase / Neon Postgres	Events, users, alerts, mapping
+
+
+⸻
+
+7. Revenue Model
+
+Stream	Description	Est. Yield
+Affiliate	CPA $5–$20 per new funded account	Variable
+Subscription	$9–$29/month Pro tier	Recurring
+Data/API licensing	$1 k–$5 k/month for institutions	B2B recurring
+Sponsored insights (later)	Paid featured signals	Opportunistic
+
+
+⸻
+
+8. Compliance & Risk Controls
+	•	No custody or execution of client trades.
+	•	No personalized investment advice.
+	•	Disclaimers on every page and in alerts:
+“For informational and educational purposes only. Not investment advice.”
+	•	TCPA-compliant opt-in and STOP commands for SMS.
+	•	Email unsubscribe links and consent logging.
+	•	Broker integration is deep-link only; all trading occurs on external regulated platforms.
+
+⸻
+
+9. System Architecture (High-Level)
+
+Flow:
+Polymarket/Kalshi → Ingestor → Signal Engine → Postgres → API → Dashboard
+→ User → Affiliate Deep Link → Broker site
+→ Analytics backfeed (PostHog)
+
+Workers:
+	•	Cron jobs for odds + price updates
+	•	Alert worker (SendGrid/Twilio queues)
+	•	Analytics logger
+	•	Stripe billing webhooks
+
+⸻
+
+10. Phased Milestones
+
+Phase	Deliverables	Duration
+Phase 1: MVP (Weeks 1-2)	Static dashboard, 5–10 markets, manual mapping, free users	2 weeks
+Phase 2: Accounts + Affiliate (Weeks 3-4)	Auth, affiliate links, Stripe integration	2 weeks
+Phase 3: Alerts (Weeks 5-6)	Email + SMS alerts, user prefs	2 weeks
+Phase 4: Analytics + API (Weeks 7-8)	Usage tracking, Pro API	2 weeks
+Phase 5: Scale & Marketing (Weeks 9-12)	Growth loops, paid tiers, partner outreach	4 weeks
+
+
+⸻
+
+11. Key Success Metrics (KPIs)
+	•	Activation rate: % of new users who view ≥ 3 signals in first session
+	•	Affiliate conversion: clicks → funded accounts
+	•	Churn (Pro plan): < 5 % monthly
+	•	Alert CTR: > 15 % on urgent alerts
+	•	Monthly recurring revenue (MRR): ≥ $25 k by Month 6
+
+⸻
+
+12. Next Steps
+	1.	Approve BRD scope and compliance posture.
+	2.	Register for affiliate program(s).
+	3.	Build data-ingest and dashboard MVP.
+	4.	Implement email alerts + Stripe subscriptions.
+	5.	Launch closed beta for 200 users.
+
+⸻
+
+Would you like me to format this as a downloadable DOCX or PDF (clean headers, sections, and logo placeholders) so you can paste or upload it to a project tracker (e.g., Notion, Jira, or Confluence)?
