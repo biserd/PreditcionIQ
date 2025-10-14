@@ -56,6 +56,26 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - ✅ **Crawlability**: Market detail pages are publicly accessible (no auth) for search engine indexing
 - ✅ **Fixed Login Redirect**: Resolved routing issue where login didn't redirect to dashboard (removed `isLoading` check from route logic)
 
+### Site-Wide Navigation & Static Pages (Completed - Oct 14)
+- ✅ **Header Component**: Created consistent header across all pages with authentication-aware navigation
+  - Logo link, theme toggle, login/logout buttons, upgrade CTA for free users
+  - Uses onClick handlers for navigation (no nested anchor tags)
+  - Sticky positioning with backdrop blur for modern aesthetic
+- ✅ **Footer Component**: Comprehensive footer with links to all static pages
+  - Organized into Product, Company, Legal, and Resources sections
+  - Direct Link anchors with proper styling (no nested elements)
+  - Copyright notice and social links
+- ✅ **Static Pages**: Created 6 complete static pages with SEO optimization
+  - Privacy Policy: Data collection, usage, security, third-party services
+  - Terms of Service: Legal terms, disclaimers, liability limitations
+  - About Us: Mission, values, team, contact information
+  - Features: Platform features with free vs. Pro tier comparison
+  - Release Notes: Version history, changelog with dates
+  - App Version: Tech stack details, current version, system status
+- ✅ **Consistent Layout**: All pages now follow Header → Content → Footer pattern
+- ✅ **Routing**: All static page routes registered as public routes in App.tsx
+- ✅ **Accessibility**: No HTML nesting issues, proper keyboard navigation support
+
 ## Project Architecture
 
 ### Tech Stack
