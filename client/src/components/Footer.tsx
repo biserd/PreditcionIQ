@@ -31,11 +31,9 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link href="/">
-              <a className="flex items-center gap-2 mb-4" data-testid="link-footer-logo">
-                <BarChart3 className="w-5 h-5 text-primary" />
-                <span className="font-bold text-lg">PredictIQ</span>
-              </a>
+            <Link href="/" className="flex items-center gap-2 mb-4 hover:opacity-80" data-testid="link-footer-logo">
+              <BarChart3 className="w-5 h-5 text-primary" />
+              <span className="font-bold text-lg">PredictIQ</span>
             </Link>
             <p className="text-sm text-muted-foreground">
               Turn prediction markets into actionable equity signals.
@@ -48,10 +46,12 @@ export function Footer() {
             <ul className="space-y-2">
               {footerLinks.product.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href}>
-                    <a className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {link.label}
-                    </a>
+                  <Link 
+                    href={link.href} 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors block" 
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -64,10 +64,12 @@ export function Footer() {
             <ul className="space-y-2">
               {footerLinks.company.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href}>
-                    <a className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {link.label}
-                    </a>
+                  <Link 
+                    href={link.href} 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors block" 
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -80,10 +82,12 @@ export function Footer() {
             <ul className="space-y-2">
               {footerLinks.legal.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href}>
-                    <a className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {link.label}
-                    </a>
+                  <Link 
+                    href={link.href} 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors block" 
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -96,10 +100,12 @@ export function Footer() {
             <ul className="space-y-2">
               {footerLinks.resources.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href}>
-                    <a className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {link.label}
-                    </a>
+                  <Link 
+                    href={link.href} 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors block" 
+                    data-testid={`link-footer-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {link.label}
                   </Link>
                 </li>
               ))}

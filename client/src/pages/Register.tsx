@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { registerUserSchema, type RegisterUser } from "@shared/schema";
 import { UserPlus } from "lucide-react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -52,7 +54,9 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="min-h-screen flex flex-col bg-background">
+      <Header />
+      <div className="flex-1 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-2">
           <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
@@ -168,6 +172,9 @@ export default function Register() {
           </p>
         </CardContent>
       </Card>
+      </div>
+      
+      <Footer />
     </div>
   );
 }

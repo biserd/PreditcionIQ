@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
 
 interface CryptoInsight {
   recommendation: string;
@@ -56,7 +58,9 @@ export default function MarketDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background p-6">
+      <div className="min-h-screen flex flex-col bg-background">
+        <Header />
+        <div className="flex-1 p-6">
         <div className="max-w-6xl mx-auto space-y-6">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-16 w-full" />
@@ -65,13 +69,17 @@ export default function MarketDetail() {
             <Skeleton className="h-96" />
           </div>
         </div>
+        </div>
+        <Footer />
       </div>
     );
   }
 
   if (error || !market) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+      <div className="min-h-screen flex flex-col bg-background">
+        <Header />
+        <div className="flex-1 flex items-center justify-center p-6">
         <Card className="max-w-md w-full">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -89,6 +97,8 @@ export default function MarketDetail() {
             </Button>
           </CardContent>
         </Card>
+        </div>
+        <Footer />
       </div>
     );
   }
@@ -132,7 +142,9 @@ export default function MarketDetail() {
         <meta name="twitter:description" content={market.description} />
       </Helmet>
 
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen flex flex-col bg-background">
+        <Header />
+        <div className="flex-1">
         <div className="max-w-6xl mx-auto p-6 space-y-6">
           {/* Back Button */}
           <Button 
@@ -385,6 +397,9 @@ export default function MarketDetail() {
             </CardContent>
           </Card>
         </div>
+        </div>
+        
+        <Footer />
       </div>
     </>
   );

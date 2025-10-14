@@ -34,11 +34,9 @@ export function Header() {
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/">
-            <a className="flex items-center gap-2" data-testid="link-header-logo">
-              <BarChart3 className="w-6 h-6 text-primary" />
-              <span className="text-xl font-bold">PredictIQ</span>
-            </a>
+          <Link href="/" className="flex items-center gap-2" data-testid="link-header-logo">
+            <BarChart3 className="w-6 h-6 text-primary" />
+            <span className="text-xl font-bold">PredictIQ</span>
           </Link>
           
           <div className="flex items-center gap-4">
@@ -46,21 +44,21 @@ export function Header() {
             
             {isAuthenticated ? (
               <>
-                <Link href="/">
-                  <a>
-                    <Button variant="ghost" data-testid="button-dashboard">
-                      Dashboard
-                    </Button>
-                  </a>
-                </Link>
+                <Button 
+                  variant="ghost" 
+                  data-testid="button-dashboard"
+                  onClick={() => setLocation('/')}
+                >
+                  Dashboard
+                </Button>
                 {user?.subscriptionTier === 'free' && (
-                  <Link href="/subscribe">
-                    <a>
-                      <Button variant="default" data-testid="button-upgrade">
-                        Upgrade to Pro
-                      </Button>
-                    </a>
-                  </Link>
+                  <Button 
+                    variant="default" 
+                    data-testid="button-upgrade"
+                    onClick={() => setLocation('/subscribe')}
+                  >
+                    Upgrade to Pro
+                  </Button>
                 )}
                 <Button
                   variant="ghost"
@@ -74,20 +72,19 @@ export function Header() {
               </>
             ) : (
               <>
-                <Link href="/login">
-                  <a>
-                    <Button variant="ghost" data-testid="button-login">
-                      Sign In
-                    </Button>
-                  </a>
-                </Link>
-                <Link href="/register">
-                  <a>
-                    <Button data-testid="button-register">
-                      Sign Up
-                    </Button>
-                  </a>
-                </Link>
+                <Button 
+                  variant="ghost" 
+                  data-testid="button-login"
+                  onClick={() => setLocation('/login')}
+                >
+                  Sign In
+                </Button>
+                <Button 
+                  data-testid="button-register"
+                  onClick={() => setLocation('/register')}
+                >
+                  Sign Up
+                </Button>
               </>
             )}
           </div>

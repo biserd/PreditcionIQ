@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Crown, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
   throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
@@ -91,14 +93,10 @@ export default function Subscribe() {
   }
 
   return (
-    <div className="min-h-screen bg-background py-12">
+    <div className="min-h-screen flex flex-col bg-background">
+      <Header />
+      <div className="flex-1 py-12">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Button variant="ghost" className="mb-8 gap-2" asChild data-testid="button-back">
-          <a href="/">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </a>
-        </Button>
 
         <Card className="p-8">
           <div className="flex items-center gap-3 mb-6">
@@ -136,6 +134,9 @@ export default function Subscribe() {
           </p>
         </Card>
       </div>
+      </div>
+      
+      <Footer />
     </div>
   );
 }

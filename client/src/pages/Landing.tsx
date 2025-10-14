@@ -5,15 +5,15 @@ import {
   Activity, 
   Bell, 
   ExternalLink, 
-  BarChart3, 
   Shield, 
   Sparkles,
   Check,
   ArrowRight
 } from "lucide-react";
 import { ComplianceDisclaimer } from "@/components/ComplianceDisclaimer";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { SignalCard } from "@/components/SignalCard";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { useQuery } from "@tanstack/react-query";
 
 export default function Landing() {
@@ -63,26 +63,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-primary" />
-              <span className="text-xl font-bold" data-testid="text-logo">PredictIQ</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <ThemeToggle />
-              <Button asChild variant="ghost" data-testid="button-login">
-                <a href="/login">Sign In</a>
-              </Button>
-              <Button asChild data-testid="button-register">
-                <a href="/register">Sign Up</a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Header />
 
       {/* Hero Section */}
       <section className="relative overflow-hidden">
@@ -291,48 +272,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <h4 className="font-semibold mb-4">Product</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#features" className="hover:text-foreground">Features</a></li>
-                <li><a href="#pricing" className="hover:text-foreground">Pricing</a></li>
-                <li><a href="/api/login" className="hover:text-foreground">Dashboard</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-foreground">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-foreground">Disclaimers</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Resources</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Documentation</a></li>
-                <li><a href="#" className="hover:text-foreground">API</a></li>
-                <li><a href="#" className="hover:text-foreground">Support</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Powered By</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>Polymarket</li>
-                <li>Polygon.io</li>
-                <li>Stripe</li>
-              </ul>
-            </div>
-          </div>
-          <div className="text-center text-sm text-muted-foreground">
-            © 2024 PredictIQ. For informational purposes only. Not investment advice.
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
