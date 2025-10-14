@@ -42,6 +42,8 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - Added stock recommendations based on probability (≥75% STRONG BUY, ≥60% BUY, 45-60% HOLD, 30-45% SELL, <30% STRONG SELL)
 - Enhanced SignalCard with recommendation badges and dynamic CTA buttons
 - Implemented unique event filtering to prevent duplicate signals
+- **Fixed category filtering** - Dashboard sends category as query parameter (?category=value), backend filters events correctly
+- **Fixed Polygon.io pricing** - Both /api/signals and /api/signals/preview fetch and display stock prices with mock fallback ($50-$550) when API is rate-limited
 
 ## Project Architecture
 
