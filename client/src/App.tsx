@@ -22,16 +22,17 @@ function Router() {
       {/* Public routes accessible to everyone */}
       <Route path="/market/:id" component={MarketDetail} />
       
-      {isLoading || !isAuthenticated ? (
+      {/* Show authenticated routes if user is authenticated */}
+      {isAuthenticated ? (
         <>
-          <Route path="/" component={Landing} />
-          <Route path="/login" component={Login} />
-          <Route path="/register" component={Register} />
+          <Route path="/" component={Dashboard} />
           <Route path="/subscribe" component={Subscribe} />
         </>
       ) : (
         <>
-          <Route path="/" component={Dashboard} />
+          <Route path="/" component={Landing} />
+          <Route path="/login" component={Login} />
+          <Route path="/register" component={Register} />
           <Route path="/subscribe" component={Subscribe} />
         </>
       )}
