@@ -73,8 +73,11 @@ export default function Landing() {
             </div>
             <div className="flex items-center gap-4">
               <ThemeToggle />
-              <Button asChild data-testid="button-login">
-                <a href="/api/login">Sign In</a>
+              <Button asChild variant="ghost" data-testid="button-login">
+                <a href="/login">Sign In</a>
+              </Button>
+              <Button asChild data-testid="button-register">
+                <a href="/register">Sign Up</a>
               </Button>
             </div>
           </div>
@@ -103,7 +106,7 @@ export default function Landing() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button size="lg" className="gap-2" asChild data-testid="button-start-free">
-                <a href="/api/login">
+                <a href="/register">
                   Start Free
                   <ArrowRight className="w-4 h-4" />
                 </a>
@@ -154,7 +157,7 @@ export default function Landing() {
                   
                   <div className="text-center pt-4">
                     <Button asChild size="lg" data-testid="button-preview-cta">
-                      <a href="/api/login">
+                      <a href="/register">
                         Sign In to Access All Signals
                         <ArrowRight className="w-4 h-4 ml-2" />
                       </a>

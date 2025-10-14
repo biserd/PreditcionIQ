@@ -12,12 +12,13 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - Implemented Subscribe page with Stripe payment elements
 - Added ThemeProvider with localStorage persistence and theme toggle
 - Created SignalCard component with trend charts, ticker chips, and affiliate CTAs
+- Created Login and Register pages with independent email/password authentication
 
 ### Backend (Completed)
 - Set up PostgreSQL database with complete schema (11 tables)
-- Implemented Replit Auth (OAuth with Google/GitHub/X/Apple/Email)
+- Implemented independent email/password authentication with bcrypt password hashing
 - Created database storage layer with all CRUD operations
-- Built API routes for signals, user preferences, affiliate tracking
+- Built API routes for signals, user preferences, affiliate tracking, auth (register/login/logout)
 - Integrated Stripe subscription endpoints (create/update subscriptions)
 - Added seed data with 5 sample events and 9 tickers
 - Created Polymarket and Polygon.io service modules
@@ -39,7 +40,7 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 ### Tech Stack
 - **Frontend:** React, TypeScript, Tailwind CSS, Shadcn UI, Recharts
 - **Backend:** Express.js, PostgreSQL (Drizzle ORM)
-- **Auth:** Replit Auth (OAuth with Google/GitHub/X/Apple/Email)
+- **Auth:** Independent email/password authentication with bcrypt and express-session
 - **Payments:** Stripe subscriptions
 - **APIs:** Polymarket (prediction data), Polygon.io (equity prices)
 

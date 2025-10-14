@@ -40,7 +40,7 @@ export default function Dashboard() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/login";
       }, 500);
     }
   }, [user, authLoading, toast]);
@@ -112,10 +112,17 @@ export default function Dashboard() {
                 <Settings className="w-5 h-5" />
               </Button>
               <ThemeToggle />
-              <Button variant="ghost" size="icon" asChild data-testid="button-logout">
-                <a href="/api/logout">
-                  <LogOut className="w-5 h-5" />
-                </a>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                data-testid="button-logout"
+                onClick={async () => {
+                  await apiRequest("POST", "/api/auth/logout");
+                  queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+                  window.location.href = "/";
+                }}
+              >
+                <LogOut className="w-5 h-5" />
               </Button>
             </div>
           </div>
