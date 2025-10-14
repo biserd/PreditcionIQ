@@ -1,0 +1,77 @@
+# PredictIQ Dashboard
+
+## Overview
+A real-time prediction market dashboard that converts Polymarket probabilities into actionable equity signals with affiliate broker deep-links and subscription-based alerts.
+
+## Recent Changes (2024-10-14)
+### Frontend (Completed)
+- Defined complete database schema for prediction signals, tickers, alerts, and affiliate tracking
+- Configured design system with Inter & JetBrains Mono fonts, dark mode as default
+- Built Landing page with hero section, features, pricing tiers, and compliance disclaimers
+- Created Dashboard with signal cards, probability charts, category filters, and free/pro tier logic
+- Implemented Subscribe page with Stripe payment elements
+- Added ThemeProvider with localStorage persistence and theme toggle
+- Created SignalCard component with trend charts, ticker chips, and affiliate CTAs
+
+### Backend (Completed)
+- Set up PostgreSQL database with complete schema (11 tables)
+- Implemented Replit Auth (OAuth with Google/GitHub/X/Apple/Email)
+- Created database storage layer with all CRUD operations
+- Built API routes for signals, user preferences, affiliate tracking
+- Integrated Stripe subscription endpoints (create/update subscriptions)
+- Added seed data with 5 sample events and 9 tickers
+- Created Polymarket and Polygon.io service modules
+
+### Integration (In Progress)
+- Fixed auth/user endpoint to return null for unauthenticated (no 401 blocking)
+- Fixed ThemeProvider to initialize from localStorage on load
+- Fixed SignalCard locked state to maintain data-testid attributes
+- Fixed seed data duplicate event handling
+
+## Project Architecture
+
+### Tech Stack
+- **Frontend:** React, TypeScript, Tailwind CSS, Shadcn UI, Recharts
+- **Backend:** Express.js, PostgreSQL (Drizzle ORM)
+- **Auth:** Replit Auth (OAuth with Google/GitHub/X/Apple/Email)
+- **Payments:** Stripe subscriptions
+- **APIs:** Polymarket (prediction data), Polygon.io (equity prices)
+
+### Database Schema
+- **users**: Auth + Stripe subscription tracking
+- **events**: Prediction market events from Polymarket/Kalshi
+- **tickers**: Stock/ETF symbols with real-time prices
+- **eventTickerMappings**: Manual curation of event→ticker relationships
+- **userSignals**: User's watched signals
+- **alertPreferences**: Email/SMS/push notification settings
+- **affiliateClicks**: Robinhood affiliate click tracking
+- **eventHistory**: Historical probability data for charts
+
+### Key Features (MVP)
+1. **Landing Page**: Hero section with dashboard preview, features, pricing tiers, compliance disclaimers
+2. **Dashboard**: Live signal cards with probability indicators, trend charts, ticker chips, "Act on this" CTAs
+3. **Authentication**: Social OAuth + email via Replit Auth
+4. **Subscriptions**: Free (3 signals) vs Pro ($29/month, 10+ signals) tiers via Stripe
+5. **Affiliate Integration**: Robinhood deep-links with UTM tracking
+6. **Category Filtering**: Macro, Crypto, Politics, Tech, Energy
+7. **Dark Mode**: Default dark theme with light mode toggle
+
+### User Preferences
+- **Design System**: Modern fintech aesthetic (Robinhood, Linear, Stripe inspiration)
+- **Colors**: Dark mode primary, confident blue brand, semantic signal colors (green >70%, blue 40-70%, gray <40%)
+- **Typography**: Inter for UI, JetBrains Mono for data/numbers
+- **Compliance**: Persistent disclaimers, "informational only" messaging throughout
+
+## API Integration Notes
+- **Polymarket API**: Public, no auth required - fetch every 1-5 min
+- **Polygon.io**: Free tier (5 calls/min) for equity prices - env: POLYGON_API_KEY
+- **Stripe**: Subscription management - env: STRIPE_SECRET_KEY, VITE_STRIPE_PUBLIC_KEY
+- **Robinhood Affiliate**: Deep-link format with UTM params
+
+## Next Steps (Phase 2)
+- Implement backend API routes for signals, tickers, alerts
+- Add Polymarket data fetching service
+- Integrate Polygon.io for real-time prices
+- Set up email alerts via SendGrid connector
+- Build seed data for 5-10 initial event→ticker mappings
+- Test complete user journey: view signals → subscribe → configure alerts → affiliate clicks
