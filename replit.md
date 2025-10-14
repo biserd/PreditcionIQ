@@ -45,6 +45,17 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - **Fixed category filtering** - Dashboard sends category as query parameter (?category=value), backend filters events correctly
 - **Fixed Polygon.io pricing** - Both /api/signals and /api/signals/preview fetch and display stock prices with mock fallback ($50-$550) when API is rate-limited
 
+### Market Detail Pages (Completed - Oct 14)
+- ✅ **AI-Powered Crypto Insights**: Integrated OpenAI via Replit AI Integrations to analyze prediction markets and generate crypto trading recommendations
+- ✅ **Individual Market Pages**: Created `/market/:id` route with detailed view (probability charts, tickers, historical data)
+- ✅ **AI Service**: Built `server/services/ai.ts` to generate crypto insights (recommendation, symbols, rationale, trade setup, risk level)
+- ✅ **Public API Endpoint**: Added GET `/api/markets/:id` (no auth required) returning complete market data + AI crypto analysis
+- ✅ **SEO Optimization**: Implemented react-helmet-async with unique title, description, Open Graph, and Twitter meta tags per market
+- ✅ **Clickable SignalCards**: Added "View Details" button to all signal cards linking to market detail pages
+- ✅ **CTAs & Disclosures**: Market pages include "Trade on Robinhood" and "Subscribe for Alerts" buttons with compliance disclaimers
+- ✅ **Crawlability**: Market detail pages are publicly accessible (no auth) for search engine indexing
+- ✅ **Fixed Login Redirect**: Resolved routing issue where login didn't redirect to dashboard (removed `isLoading` check from route logic)
+
 ## Project Architecture
 
 ### Tech Stack
