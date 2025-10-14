@@ -13,6 +13,12 @@ import Subscribe from "@/pages/Subscribe";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import MarketDetail from "@/pages/MarketDetail";
+import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
+import About from "@/pages/About";
+import Features from "@/pages/Features";
+import ReleaseNotes from "@/pages/ReleaseNotes";
+import AppVersion from "@/pages/AppVersion";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -21,6 +27,12 @@ function Router() {
     <Switch>
       {/* Public routes accessible to everyone */}
       <Route path="/market/:id" component={MarketDetail} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
+      <Route path="/about" component={About} />
+      <Route path="/features" component={Features} />
+      <Route path="/release-notes" component={ReleaseNotes} />
+      <Route path="/version" component={AppVersion} />
       
       {/* Show authenticated routes if user is authenticated */}
       {isAuthenticated ? (
