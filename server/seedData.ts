@@ -25,7 +25,7 @@ export async function seedDatabase() {
     }
   }
 
-  // Create sample events with mappings
+  // Create sample events with mappings (from both Polymarket and Kalshi)
   const sampleEvents = [
     {
       title: 'Will Bitcoin reach $100,000 by end of 2024?',
@@ -71,6 +71,34 @@ export async function seedDatabase() {
       externalId: 'aapl-ar-2024',
       probability: 55,
       tickers: ['AAPL'],
+    },
+    // Kalshi events
+    {
+      title: 'Will Ethereum reach $5,000 by year end?',
+      description: 'Kalshi market on ETH price milestone',
+      category: 'crypto' as const,
+      source: 'kalshi' as const,
+      externalId: 'KXETH-5K-2024',
+      probability: 58,
+      tickers: ['ETH-USD', 'QQQ'],
+    },
+    {
+      title: 'Will Tesla stock close above $300 this quarter?',
+      description: 'Kalshi prediction on Tesla stock price',
+      category: 'tech' as const,
+      source: 'kalshi' as const,
+      externalId: 'KXTSLA-300-Q4',
+      probability: 48,
+      tickers: ['TSLA', 'QQQ'],
+    },
+    {
+      title: 'Will Microsoft acquire a major AI company in 2024?',
+      description: 'Kalshi market on tech M&A activity',
+      category: 'tech' as const,
+      source: 'kalshi' as const,
+      externalId: 'KXMSFT-AI-2024',
+      probability: 42,
+      tickers: ['MSFT', 'QQQ'],
     },
   ];
 

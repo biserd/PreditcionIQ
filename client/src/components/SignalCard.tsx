@@ -62,9 +62,17 @@ export function SignalCard({ event, onAffiliateClick, isLocked = false }: Signal
               <Badge variant="secondary" className="capitalize text-xs" data-testid={`badge-category-${event.id}`}>
                 {event.category}
               </Badge>
-              <span className="text-xs text-muted-foreground" data-testid={`text-source-${event.id}`}>
-                {event.source}
-              </span>
+              <Badge 
+                variant="outline" 
+                className={`text-xs font-medium ${
+                  event.source === 'polymarket' 
+                    ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30' 
+                    : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                }`}
+                data-testid={`badge-source-${event.id}`}
+              >
+                {event.source === 'polymarket' ? 'Polymarket' : 'Kalshi'}
+              </Badge>
             </div>
           </div>
           
