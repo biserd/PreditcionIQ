@@ -6,8 +6,8 @@ import { Helmet } from "react-helmet-async";
 import { Package, Code, Database, Zap, Lock, Globe } from "lucide-react";
 
 export default function AppVersion() {
-  const appVersion = "1.0.0";
-  const buildDate = "October 14, 2024";
+  const appVersion = "1.1.0";
+  const buildDate = "October 16, 2024";
   const environment = import.meta.env.MODE || "production";
 
   const techStack = [
@@ -41,6 +41,7 @@ export default function AppVersion() {
       icon: Zap,
       technologies: [
         { name: "Polymarket API", version: "Public" },
+        { name: "Kalshi API", version: "v2" },
         { name: "Polygon.io", version: "Free Tier" },
         { name: "OpenAI GPT-4", version: "Latest" },
         { name: "Stripe", version: "16.12.0" }

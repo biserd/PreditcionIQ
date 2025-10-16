@@ -8,9 +8,23 @@ import { Calendar, Check } from "lucide-react";
 export default function ReleaseNotes() {
   const releases = [
     {
+      version: "1.1.0",
+      date: "October 16, 2024",
+      tag: "Latest",
+      features: [
+        "🔄 Dual prediction market integration - Added Kalshi API alongside Polymarket",
+        "🏷️ Source badges - Visual indicators showing which platform each signal comes from",
+        "🎨 Enhanced SignalCard design - Purple badges for Polymarket, blue for Kalshi",
+        "📦 Unified prediction service - Aggregates data from both Polymarket and Kalshi",
+        "📊 Expanded signal coverage - Now showing 8 events (5 Polymarket + 3 Kalshi)",
+        "🌐 Public GitHub README - Complete documentation for open source community",
+        "🔧 Improved data diversity - More prediction markets for better signals"
+      ]
+    },
+    {
       version: "1.0.0",
       date: "October 14, 2024",
-      tag: "Latest",
+      tag: "Stable",
       features: [
         "🎉 Initial launch of PredictIQ platform",
         "✅ Independent email/password authentication with bcrypt encryption",
