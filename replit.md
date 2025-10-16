@@ -3,7 +3,18 @@
 ## Overview
 A real-time prediction market dashboard that converts Polymarket probabilities into actionable equity signals with affiliate broker deep-links and subscription-based alerts.
 
-## Recent Changes (2024-10-14)
+## Recent Changes
+
+### Version 1.1.0 - Kalshi Integration (Oct 16, 2024)
+- ✅ **Dual Prediction Markets**: Integrated Kalshi API alongside Polymarket for diverse signal sources
+- ✅ **Kalshi Service**: Created `server/services/kalshi.ts` to fetch and map Kalshi markets to Event schema
+- ✅ **Unified Prediction Service**: Built `server/services/predictions.ts` to aggregate data from both Polymarket and Kalshi
+- ✅ **Source Badges**: Added visual indicators on SignalCard - purple for Polymarket, blue for Kalshi
+- ✅ **Expanded Seed Data**: Now includes 8 events total (5 Polymarket + 3 Kalshi) with proper ticker mappings
+- ✅ **GitHub README**: Created comprehensive public documentation for open source community
+- ✅ **Version Updates**: Updated App Version page to v1.1.0 and Release Notes with Kalshi features
+
+### Version 1.0.0 - Initial Launch (Oct 14, 2024)
 ### Authentication System (Completed)
 - ✅ Fully migrated from Replit Auth to independent email/password authentication
 - ✅ Implemented bcrypt password hashing with express-session for secure authentication
@@ -83,7 +94,7 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 - **Backend:** Express.js, PostgreSQL (Drizzle ORM)
 - **Auth:** Independent email/password authentication with bcrypt and express-session
 - **Payments:** Stripe subscriptions
-- **APIs:** Polymarket (prediction data), Polygon.io (equity prices)
+- **APIs:** Polymarket & Kalshi (prediction data), Polygon.io (equity prices)
 
 ### Database Schema
 - **users**: Auth + Stripe subscription tracking
@@ -113,6 +124,7 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 
 ## API Integration Notes
 - **Polymarket API**: Public, no auth required - fetch every 1-5 min
+- **Kalshi API**: Public markets endpoint (v2) - https://api.elections.kalshi.com/trade-api/v2/markets
 - **Polygon.io**: Free tier (5 calls/min) for equity prices - env: POLYGON_API_KEY
 - **Stripe**: Subscription management - env: STRIPE_SECRET_KEY, VITE_STRIPE_PUBLIC_KEY
 - **Robinhood Affiliate**: Deep-link format with UTM params
