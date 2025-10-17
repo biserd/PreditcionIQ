@@ -369,9 +369,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return acc;
       }, [] as typeof events);
       
-      // Enforce free tier limit (3 signals)
-      const isFreeUser = !user || user.subscriptionTier === 'free' || !user.subscriptionTier;
-      const limitedEvents = isFreeUser ? uniqueEvents.slice(0, 3) : uniqueEvents;
+      // Show all events (tier enforcement removed for now)
+      const limitedEvents = uniqueEvents;
       
       // Enrich with tickers, history, and recommendations
       const enrichedEvents = await Promise.all(
