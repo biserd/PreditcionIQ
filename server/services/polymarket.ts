@@ -39,28 +39,58 @@ export async function fetchPolymarketEvents(): Promise<PolymarketEvent[]> {
 
 export function mapPolymarketToEvent(polyEvent: any) {
   // Map Polymarket data to our Event schema
-  const category = detectCategory(polyEvent.question || polyEvent.description);
+  // Note: Gamma API returns 'title' field, not 'question'
+  const title = polyEvent.title || polyEvent.question || 'Untitled Event';
+  const category = detectCategory(title);
   
-  // Polymarket prices come as strings in different formats
-  // Try parsing as decimal first (0-1), then as percentage (0-100)
+  // Get probability - Gamma API has multiple sources
   let probability = 50; // default
-  const priceStr = polyEvent.outcomePrices?.[0] || polyEvent.outcome_prices?.[0];
-  if (priceStr) {
-    const price = parseFloat(priceStr);
-    // If price is between 0-1, it's a decimal, multiply by 100
-    // If price is between 1-100, it's already a percentage
-    probability = price <= 1 ? price * 100 : price;
+  
+  // Try markets array first (has numeric price fields)
+  if (polyEvent.markets && polyEvent.markets.length > 0) {
+    const market = polyEvent.markets[0];
+    
+    // Try numeric price fields first (easier to parse)
+    if (market.lastTradePrice !== undefined) {
+      probability = market.lastTradePrice * 100;
+    } else if (market.bestAsk !== undefined) {
+      probability = market.bestAsk * 100;
+    } else if (market.outcomePrices) {
+      // outcomePrices is a STRING containing JSON array, parse it
+      try {
+        const prices = JSON.parse(market.outcomePrices);
+        if (Array.isArray(prices) && prices.length > 0) {
+          const price = parseFloat(prices[0]);
+          probability = price <= 1 ? price * 100 : price;
+        }
+      } catch (e) {
+        console.error('Failed to parse outcomePrices:', market.outcomePrices);
+      }
+    }
+  }
+  
+  // Fallback to event-level outcomePrices (also a string)
+  if (probability === 50 && polyEvent.outcomePrices) {
+    try {
+      const prices = JSON.parse(polyEvent.outcomePrices);
+      if (Array.isArray(prices) && prices.length > 0) {
+        const price = parseFloat(prices[0]);
+        probability = price <= 1 ? price * 100 : price;
+      }
+    } catch (e) {
+      console.error('Failed to parse event outcomePrices:', polyEvent.outcomePrices);
+    }
   }
   
   return {
-    title: polyEvent.question || polyEvent.description || 'Untitled Event',
-    description: polyEvent.description || polyEvent.question || '',
+    title: title,
+    description: polyEvent.description || '',
     category: category,
     source: 'polymarket' as const,
-    externalId: polyEvent.condition_id || polyEvent.id,
+    externalId: polyEvent.id || polyEvent.condition_id,
     probability: probability,
-    endDate: polyEvent.end_date_iso ? new Date(polyEvent.end_date_iso) : null,
-    isActive: polyEvent.active !== false && polyEvent.closed !== true, // Only active and open markets
+    endDate: polyEvent.endDate || polyEvent.end_date_iso ? new Date(polyEvent.endDate || polyEvent.end_date_iso) : null,
+    isActive: polyEvent.active !== false && polyEvent.closed !== true,
   };
 }
 
