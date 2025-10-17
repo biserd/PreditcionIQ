@@ -286,15 +286,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/markets/:id', async (req, res) => {
     try {
       const { id } = req.params;
-      const event = await storage.getEvent(id);
+      
+      // Try to find in database first (seed data)
+      let event = await storage.getEvent(id);
+      let isLiveEvent = false;
+      
+      // If not in database, try to fetch from Polymarket API
+      if (!event) {
+        try {
+          const polymarketResponse = await fetch(`https://gamma-api.polymarket.com/events/${id}`);
+          if (polymarketResponse.ok) {
+            const polymarketEvent = await polymarketResponse.json();
+            const { mapPolymarketToEvent } = await import('./services/polymarket');
+            event = mapPolymarketToEvent(polymarketEvent);
+            isLiveEvent = true;
+          }
+        } catch (error) {
+          console.error('Error fetching from Polymarket:', error);
+        }
+      }
       
       if (!event) {
         return res.status(404).json({ message: 'Market not found' });
       }
       
-      // Get tickers and history
-      const mappings = await storage.getEventMappings(event.id);
-      const history = await storage.getEventHistory(event.id);
+      // Get tickers and history (only for database events)
+      const mappings = isLiveEvent ? [] : await storage.getEventMappings(event.id);
+      const history = isLiveEvent ? [] : await storage.getEventHistory(event.id);
       
       // Fetch current prices for tickers
       const tickersWithPrices = await Promise.all(
@@ -335,14 +353,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { generateCryptoInsights } = await import('./services/ai');
       const cryptoInsights = await generateCryptoInsights(event, tickers);
       
+      // For live events, generate mock history data based on current probability
+      const historyData = isLiveEvent ? [
+        { time: 0, value: event.probability - 5, timestamp: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000), probability: event.probability - 5 },
+        { time: 1, value: event.probability - 3, timestamp: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000), probability: event.probability - 3 },
+        { time: 2, value: event.probability - 1, timestamp: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000), probability: event.probability - 1 },
+        { time: 3, value: event.probability, timestamp: new Date(), probability: event.probability },
+      ] : history.map(h => ({
+        timestamp: h.timestamp,
+        probability: h.probability,
+        value: h.probability,
+      }));
+      
       res.json({
         ...event,
         tickers,
-        history: history.map(h => ({
-          timestamp: h.timestamp,
-          probability: h.probability,
-          value: h.probability,
-        })),
+        history: historyData,
         recommendation,
         recommendationReason,
         cryptoInsights,
