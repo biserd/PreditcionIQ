@@ -11,8 +11,8 @@ interface PolymarketEvent {
 
 export async function fetchPolymarketEvents(): Promise<PolymarketEvent[]> {
   try {
-    // Polymarket CLOB API endpoint
-    const response = await fetch('https://clob.polymarket.com/markets', {
+    // Use Gamma API /events endpoint with closed=false to get only active markets
+    const response = await fetch('https://gamma-api.polymarket.com/events?closed=false&limit=100', {
       headers: {
         'Accept': 'application/json',
       },
@@ -24,11 +24,9 @@ export async function fetchPolymarketEvents(): Promise<PolymarketEvent[]> {
 
     const data = await response.json();
     
-    // Handle different response formats
+    // API returns array of events directly
     if (Array.isArray(data)) {
-      return data.slice(0, 20); // Get top 20 events
-    } else if (data.data && Array.isArray(data.data)) {
-      return data.data.slice(0, 20);
+      return data.slice(0, 50); // Get top 50 active events
     } else {
       console.error('Unexpected Polymarket API response format');
       return [];

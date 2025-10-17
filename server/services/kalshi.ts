@@ -12,8 +12,9 @@ interface KalshiMarket {
 
 export async function fetchKalshiMarkets(): Promise<KalshiMarket[]> {
   try {
-    // Kalshi public API endpoint
-    const response = await fetch('https://api.elections.kalshi.com/trade-api/v2/markets?limit=50&status=open', {
+    // Kalshi public API endpoint - fetch more markets to filter  
+    // Note: Kalshi doesn't support 'status' parameter, we'll filter manually
+    const response = await fetch('https://api.elections.kalshi.com/trade-api/v2/markets?limit=200', {
       headers: {
         'Accept': 'application/json',
       },
@@ -24,7 +25,35 @@ export async function fetchKalshiMarkets(): Promise<KalshiMarket[]> {
     }
 
     const data = await response.json();
-    return data.markets || [];
+    const markets = data.markets || [];
+    
+    // Log first market to understand structure
+    if (markets.length > 0) {
+      console.log('Kalshi market sample:', JSON.stringify(markets[0], null, 2));
+    }
+    
+    // Filter out low-quality sports betting multivariate markets and inactive markets
+    const qualityMarkets = markets.filter((market: any) => {
+      // Only include active/open markets
+      if (market.status && market.status !== 'active' && market.status !== 'open') {
+        return false;
+      }
+      
+      // Exclude obvious multivariate/parlay markets (usually sports betting combinations)
+      if (market.ticker?.includes('KXMVEN')) {
+        return false;
+      }
+      
+      // Exclude markets with comma-separated "yes" lists (sports betting parlays)
+      if (market.title?.includes(',yes ') || market.subtitle?.includes(',yes ')) {
+        return false;
+      }
+      
+      return true;
+    });
+    
+    console.log(`Kalshi: ${markets.length} total markets, ${qualityMarkets.length} after quality filtering`);
+    return qualityMarkets.slice(0, 50); // Return top 50 quality markets
   } catch (error) {
     console.error('Error fetching Kalshi markets:', error);
     return [];

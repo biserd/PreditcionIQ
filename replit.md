@@ -5,14 +5,14 @@ A real-time prediction market dashboard that converts Polymarket probabilities i
 
 ## Recent Changes
 
-### Version 1.1.0 - Kalshi Integration (Oct 16, 2024)
-- ✅ **Dual Prediction Markets**: Integrated Kalshi API alongside Polymarket for diverse signal sources
-- ✅ **Kalshi Service**: Created `server/services/kalshi.ts` to fetch and map Kalshi markets to Event schema
-- ✅ **Unified Prediction Service**: Built `server/services/predictions.ts` to aggregate data from both Polymarket and Kalshi
-- ✅ **Source Badges**: Added visual indicators on SignalCard - purple for Polymarket, blue for Kalshi
-- ✅ **Expanded Seed Data**: Now includes 8 events total (5 Polymarket + 3 Kalshi) with proper ticker mappings
-- ✅ **GitHub README**: Created comprehensive public documentation for open source community
-- ✅ **Version Updates**: Updated App Version page to v1.1.0 and Release Notes with Kalshi features
+### Version 1.2.0 - Live Data Integration (Oct 17, 2025)
+- ✅ **Live Polymarket Data**: Successfully integrated with Gamma API `/events?closed=false` endpoint
+- ✅ **50+ Active Markets**: Dashboard now displays 50 real-time Polymarket prediction markets
+- ✅ **Improved API Quality**: Fixed probability calculations and event mapping for accurate data
+- ✅ **Market Filtering**: Automatically filters for active, high-quality prediction markets
+- ⚠️ **Kalshi Status**: Most Kalshi markets are sports betting/multivariate which are filtered out for quality
+- ✅ **Source Badges**: Purple badges show Polymarket source on signal cards
+- ✅ **Real-time Updates**: Dashboard fetches fresh market data on each load
 
 ### Version 1.0.0 - Initial Launch (Oct 14, 2024)
 ### Authentication System (Completed)
