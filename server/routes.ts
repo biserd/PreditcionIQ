@@ -353,7 +353,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Signal/Event routes with tier enforcement
+  // Live data endpoint - fetches real-time markets from Kalshi and Polymarket
+  app.get('/api/signals/live', isAuthenticated, async (req: any, res) => {
+    try {
+      const category = req.query.category as string | undefined;
+      
+      // Fetch real-time data from both APIs
+      const { fetchAllPredictionEvents, filterEventsByCategory } = await import('./services/predictions');
+      let liveEvents = await fetchAllPredictionEvents();
+      
+      // Filter by category if provided
+      if (category && category !== 'all') {
+        liveEvents = filterEventsByCategory(liveEvents, category);
+      }
+      
+      // Map to enriched format with recommendations
+      const enrichedEvents = liveEvents.map((event) => {
+        // Generate stock recommendation based on probability
+        let recommendation = 'HOLD';
+        let recommendationReason = '';
+        
+        if (event.probability >= 75) {
+          recommendation = 'STRONG BUY';
+          recommendationReason = 'High confidence signal';
+        } else if (event.probability >= 60) {
+          recommendation = 'BUY';
+          recommendationReason = 'Favorable probability';
+        } else if (event.probability >= 45) {
+          recommendation = 'HOLD';
+          recommendationReason = 'Neutral signal';
+        } else if (event.probability >= 30) {
+          recommendation = 'SELL';
+          recommendationReason = 'Declining confidence';
+        } else {
+          recommendation = 'STRONG SELL';
+          recommendationReason = 'Low probability';
+        }
+        
+        // Generate mock chart data based on current probability
+        const history = [
+          { time: 0, value: event.probability - 5, timestamp: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000), probability: event.probability - 5 },
+          { time: 1, value: event.probability - 3, timestamp: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000), probability: event.probability - 3 },
+          { time: 2, value: event.probability - 1, timestamp: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000), probability: event.probability - 1 },
+          { time: 3, value: event.probability, timestamp: new Date(), probability: event.probability },
+        ];
+        
+        return {
+          id: event.externalId,
+          title: event.title,
+          description: event.description,
+          category: event.category,
+          source: event.source,
+          externalId: event.externalId,
+          probability: event.probability,
+          endDate: event.endDate,
+          isActive: event.isActive,
+          tickers: [], // TODO: Auto-map tickers based on event content
+          history,
+          recommendation,
+          recommendationReason,
+        };
+      });
+      
+      res.json(enrichedEvents);
+    } catch (error) {
+      console.error("Error fetching live signals:", error);
+      res.status(500).json({ message: "Failed to fetch live signals" });
+    }
+  });
+
+  // Signal/Event routes (database-backed)
   app.get('/api/signals', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.session.userId;

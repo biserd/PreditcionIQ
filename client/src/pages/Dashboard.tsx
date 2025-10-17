@@ -46,13 +46,13 @@ export default function Dashboard() {
     }
   }, [user, authLoading, toast]);
 
-  // Fetch signals
+  // Fetch live signals from Kalshi and Polymarket APIs
   const { data: signals = [], isLoading: signalsLoading } = useQuery<SignalWithDetails[]>({
-    queryKey: ["/api/signals", selectedCategory],
+    queryKey: ["/api/signals/live", selectedCategory],
     queryFn: async () => {
       const url = selectedCategory 
-        ? `/api/signals?category=${selectedCategory}` 
-        : '/api/signals';
+        ? `/api/signals/live?category=${selectedCategory}` 
+        : '/api/signals/live';
       const res = await fetch(url, { credentials: 'include' });
       if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
       return res.json();
@@ -79,10 +79,9 @@ export default function Dashboard() {
 
   const categories = ["macro", "crypto", "politics", "tech", "energy"];
 
-  // Free tier limit
-  const isFreeUser = user?.subscriptionTier === 'free';
-  const visibleSignals = isFreeUser ? signals.slice(0, 3) : signals;
-  const lockedSignals = isFreeUser ? signals.slice(3) : [];
+  // Show all signals (tier limits removed)
+  const visibleSignals = signals;
+  const lockedSignals: SignalWithDetails[] = [];
 
   if (authLoading || !user) {
     return (
@@ -137,27 +136,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Upgrade CTA for Free Users */}
-        {isFreeUser && signals.length > 3 && (
-          <Card className="p-6 mb-8 bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <Crown className="w-5 h-5 text-primary" />
-                  <h3 className="text-xl font-semibold">Unlock More Signals</h3>
-                </div>
-                <p className="text-muted-foreground mb-4">
-                  You're viewing 3 of {signals.length} available signals. Upgrade to Pro for unlimited access, 
-                  advanced alerts, and historical data.
-                </p>
-                <Button data-testid="button-upgrade">
-                  Upgrade to Pro - $29/month
-                </Button>
-              </div>
-              <TrendingUp className="w-12 h-12 text-primary/30" />
-            </div>
-          </Card>
-        )}
+        {/* Upgrade CTA removed - all users see all signals */}
 
         {/* Signal Grid */}
         {signalsLoading ? (

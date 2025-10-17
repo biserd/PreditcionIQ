@@ -23,7 +23,16 @@ export async function fetchPolymarketEvents(): Promise<PolymarketEvent[]> {
     }
 
     const data = await response.json();
-    return data.slice(0, 20); // Get top 20 events
+    
+    // Handle different response formats
+    if (Array.isArray(data)) {
+      return data.slice(0, 20); // Get top 20 events
+    } else if (data.data && Array.isArray(data.data)) {
+      return data.data.slice(0, 20);
+    } else {
+      console.error('Unexpected Polymarket API response format');
+      return [];
+    }
   } catch (error) {
     console.error('Error fetching Polymarket events:', error);
     return [];
@@ -34,15 +43,26 @@ export function mapPolymarketToEvent(polyEvent: any) {
   // Map Polymarket data to our Event schema
   const category = detectCategory(polyEvent.question || polyEvent.description);
   
+  // Polymarket prices come as strings in different formats
+  // Try parsing as decimal first (0-1), then as percentage (0-100)
+  let probability = 50; // default
+  const priceStr = polyEvent.outcomePrices?.[0] || polyEvent.outcome_prices?.[0];
+  if (priceStr) {
+    const price = parseFloat(priceStr);
+    // If price is between 0-1, it's a decimal, multiply by 100
+    // If price is between 1-100, it's already a percentage
+    probability = price <= 1 ? price * 100 : price;
+  }
+  
   return {
     title: polyEvent.question || polyEvent.description || 'Untitled Event',
-    description: polyEvent.description,
+    description: polyEvent.description || polyEvent.question || '',
     category: category,
     source: 'polymarket' as const,
     externalId: polyEvent.condition_id || polyEvent.id,
-    probability: parseFloat(polyEvent.outcomePrices?.[0] || '50') * 100,
+    probability: probability,
     endDate: polyEvent.end_date_iso ? new Date(polyEvent.end_date_iso) : null,
-    isActive: true,
+    isActive: polyEvent.active !== false && polyEvent.closed !== true, // Only active and open markets
   };
 }
 

@@ -32,6 +32,8 @@ export async function fetchAllPredictionEvents(): Promise<PredictionEvent[]> {
       .filter(event => event.isActive)
       .filter(event => event.probability > 0 && event.probability <= 100);
 
+    console.log(`Live prediction events: ${allEvents.length} total (${polymarketMapped.filter(e => e.isActive).length} Polymarket, ${kalshiMapped.filter(e => e.isActive).length} Kalshi)`);
+
     // Sort by probability (highest first) and limit results
     return allEvents
       .sort((a, b) => b.probability - a.probability)

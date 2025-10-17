@@ -35,10 +35,19 @@ export function mapKalshiToEvent(kalshiMarket: any) {
   // Map Kalshi data to our Event schema
   const category = detectCategory(kalshiMarket.title || kalshiMarket.subtitle || '');
   
-  // Kalshi prices are in cents (0-100), convert to percentage
+  // Kalshi prices are in cents (0-100)
   const yesBid = kalshiMarket.yes_bid || 0;
   const yesAsk = kalshiMarket.yes_ask || 0;
-  const probability = ((yesBid + yesAsk) / 2);
+  const lastPrice = kalshiMarket.last_price || 0;
+  
+  // Use last price if available, otherwise average of bid/ask
+  // If both bid and ask are 0, use last price or default to 50
+  let probability = 50; // default
+  if (lastPrice > 0) {
+    probability = lastPrice; // Already in percentage (0-100)
+  } else if (yesBid > 0 || yesAsk > 0) {
+    probability = (yesBid + yesAsk) / 2;
+  }
   
   return {
     title: kalshiMarket.title || 'Untitled Market',
@@ -48,7 +57,7 @@ export function mapKalshiToEvent(kalshiMarket: any) {
     externalId: kalshiMarket.ticker,
     probability: probability,
     endDate: kalshiMarket.close_time ? new Date(kalshiMarket.close_time) : null,
-    isActive: kalshiMarket.status === 'open',
+    isActive: kalshiMarket.status === 'active', // Changed from 'open' to 'active' based on API response
   };
 }
 
